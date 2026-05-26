@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Avançado: CIA - Central de Informações e Análises</title>
+    <style>
+        :root {
+            --primary: #d52027; /* Colgate Red */
+            --secondary: #0033a0; /* Corporate Blue */
+            --background: #f8fafc;
+            --text-main: #1e293b;
+            --white: #ffffff;
+            --success: #16a34a;
+            --warning: #eab308;
+            --error: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: var(--white);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 6px solid var(--primary);
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--secondary);
+            text-transform: uppercase;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        #quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--secondary);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e8f0;
+            border-color: var(--secondary);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: var(--success) !important;
+            color: #166534 !important;
+            font-weight: bold;
+        }
+
+        .wrong {
+            background-color: #fee2e2 !important;
+            border-color: var(--error) !important;
+            color: #991b1b !important;
+        }
+
+        .btn-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .primary-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .primary-btn:hover { background-color: #002277; }
+        
+        .hint-btn {
+            background-color: var(--warning);
+            color: #713f12;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .hint-btn:hover { background-color: #facc15; }
+        .hint-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .download-btn {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .download-btn:hover { background-color: #15803d; }
+
+        #hint-box, #feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        #hint-box {
+            background-color: #fef9c3;
+            border-left: 4px solid var(--warning);
+            color: #854d0e;
+        }
+
+        #feedback-box {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .hidden { display: none !important; }
+
+        /* CERTIFICADO STYLES */
+        .certificate-wrapper {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .certificate {
+            border: 10px solid var(--secondary);
+            padding: 50px 40px;
+            text-align: center;
+            background: #fff;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 2px solid var(--primary);
+            pointer-events: none;
+        }
+        .cert-title { font-size: 42px; color: var(--secondary); margin-bottom: 15px; font-family: 'Georgia', serif; font-weight: bold;}
+        .cert-subtitle { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--primary); font-weight: bold; margin-bottom: 30px;}
+        .cert-text { font-size: 18px; margin: 20px 0; color: #475569; line-height: 1.6;}
+        .cert-name { font-size: 26px; font-weight: bold; color: var(--text-main); margin: 25px 0; border-bottom: 2px solid #e2e8f0; display: inline-block; padding-bottom: 5px; min-width: 300px;}
+        .cert-score { font-size: 28px; font-weight: bold; color: var(--success); margin: 25px 0;}
+        .cert-footer { margin-top: 50px; display: flex; justify-content: space-around; font-size: 13px; color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 20px;}
+
+        /* CONFETTI CANVAS */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        /* PRINT STYLES - FORCES PERFECT PDF DOWNLOAD */
+        @media print {
+            body, html {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100%;
+                height: 100%;
+            }
+            .container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+            }
+            #start-screen, #quiz-screen, .btn-panel, button, h1, .subtitle, #quiz-header, .download-btn, #restart-area {
+                display: none !important;
+            }
+            .certificate-wrapper {
+                padding: 0 !important;
+            }
+            .certificate {
+                border: 15px solid #0033a0 !important;
+                width: 100% !important;
+                height: 100vh !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                padding: 40px !important;
+                page-break-inside: avoid;
+            }
+            .certificate::before {
+                border: 3px solid #d52027 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+    
+    <div id="start-screen">
+        <h1>CIA: Central de Informações</h1>
+        <p class="subtitle">Treinamento e Avaliação RCD - Nível Avançado v3</p>
+        
+        <div style="margin-bottom: 25px;">
+            <label for="username-input" style="display: block; font-weight: bold; margin-bottom: 8px; color: var(--secondary);">Digite seu nome completo para o certificado:</label>
+            <input type="text" id="username-input" placeholder="Seu Nome Completo" style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 16px;">
+        </div>
+
+        <p style="text-align: center; margin-bottom: 35px; line-height: 1.6; font-size: 15px; color: #475569;">
+            Bem-vindo ao teste oficial de homologação da Central de Informações e Análises (RCD). <br>
+            As alternativas foram calibradas para testar sua real retenção técnica. <br>
+            <strong>Aprovação mínima: 70%. Garante a emissão e o download do seu Certificado Oficial.</strong>
+        </p>
+        <div style="text-align: center;">
+            <button class="primary-btn" onclick="startGame()">Iniciar Avaliação</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="quiz-header">
+            <span id="question-counter">Questão 1/10</span>
+            <span id="score-display">Acertos: 0</span>
+        </div>
+        
+        <div class="question" id="question-text">Carregando pergunta estrutural...</div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="hint-box"></div>
+        <div id="feedback-box"></div>
+
+        <div class="btn-panel">
+            <button id="hint-btn" class="hint-btn" onclick="showHint()">💡 Solicitar Dica</button>
+            <button id="next-btn" class="primary-btn hidden" onclick="nextQuestion()">Próxima Questão ➔</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden"></div>
+
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Sobre o conceito de RCD (Gerenciamento de Categoria), qual é a sua definição tática e comercial padrão dentro do modelo de cooperação?",
+            options: [
+                "Um processo de governança interna da indústria cujo foco primário reside na otimização de custos fabris e na racionalização de portfólios sobrepostos.",
+                "Uma parceria estratégica entre varejo e indústria para definir a melhor categorização de produtos de acordo com as necessidades do shopper.",
+                "Uma suíte analítica de inteligência artificial aplicada à automação de precificação dinâmica baseada em elasticidade de margem no PDV.",
+                "Uma rotina de auditoria operacional executada em campo para validar os níveis de conformidade de planogramas capturados via Involves."
+            ],
+            correct: 1,
+            hint: "O coração do RCD é a união de esforços de duas pontas da cadeia (varejo + indústria) olhando para o comportamento de quem compra no corredor.",
+            rationale: "Correto! O RCD foca em tratar agrupamentos de produtos afins como unidades estratégicas de negócio, cooperando para gerar valor e melhorar a experiência do shopper."
+        },
+        {
+            question: "Qual é a exata atribuição técnica e escopo do software Spaceman nas operações de desenvolvimento de categoria?",
+            options: [
+                "Mapear e sincronizar os estoques virtuais das lojas para mitigar riscos de ruptura de gôndola de maneira preditiva.",
+                "Avaliar o impacto promocional de preços concorrenciais por meio de matrizes de elasticidade cruzada de demanda.",
+                "Maximizar as vendas por metro de prateleira, otimizando o espaço através da criação de planogramas e definindo o posicionamento de cada item.",
+                "Consolidar e unificar bases estruturais brutas provenientes de múltiplas agências como Nielsen e Scanntech em ambiente cloud."
+            ],
+            correct: 2,
+            hint: "Diferencie ferramentas de modelagem de espaço físico de ferramentas de modelagem de banco de dados e BI corporativo.",
+            rationale: "Exato! O Spaceman cria planogramas (mapas visuais) para determinar frentes, altura e organização física dos SKUs nas gôndolas para extrair o máximo de rentabilidade por metro linear."
+        },
+        {
+            question: "Quais são os quatro indicadores analíticos e mandatórios (KPIs) extraídos para o correto desenho e calibração de planogramas?",
+            options: [
+                "Fair Share, Share of Shelf, Número de skus executados e Share of Assortment.",
+                "Ruptura Comercial (OOS), Dias de Cobertura de Estoque (DOH), Ticket Médio Geral e Penetração de Categoria.",
+                "Sell-in bruto, Sell-out líquido por canal, Margem de Contribuição Marginal e Retorno sobre Investimento de Gôndola (GMROI).",
+                "Market Share Volumétrico, Índice de Conversão de Categoria, Frequência de Compra e Share of Wallet."
+            ],
+            correct: 0,
+            hint: "Procure o grupo de métricas que avalia proporcionalidade de gôndola, variedade de SKUs alocados e visibilidade física.",
+            rationale: "Perfeito! Embora o varejo use dezenas de KPIs, para a arquitetura de planogramas no Spaceman o foco reside na relação entre Fair Share, Share of Shelf, SKUs executados e Share of Assortment."
+        },
+        {
+            question: "Qual o papel estrutural do ecossistema DOMO e seu respectivo 'RCD Data Hub' no fluxo de análises?",
+            options: [
+                "Um aplicativo instalado localmente em computadores de alto desempenho para renderização 3D das frentes de caixas de farmácias.",
+                "Uma plataforma controlada por redes de Drogarias parceiras onde a indústria realiza uploads de arquivos de sell-in semanais.",
+                "Um motor baseado em planilhas locais estruturadas em macros VBA especializado em extrair o índice de produtividade DOTS.",
+                "Uma empresa de tecnologia voltada para o BI, que integra o banco de dados com visualização via nuvem, unificando várias fontes de dados."
+            ],
+            correct: 3,
+            hint: "O DOMO resolve o problema de relatórios descentralizados. Ele centraliza fontes de dados diversas em um ecossistema visual na nuvem.",
+            rationale: "Isso mesmo! O DOMO atua como plataforma unificada de Business Intelligence (BI) permitindo cruzar e monitorar dados macro em tempo real através da nuvem."
+        },
+        {
+            question: "Ao executar uma Revisão de Sortimento automatizada, o que compõe o pilar de 'Avaliação de Produtos (Ranking)'?",
+            options: [
+                "A análise unificada de Vendas, Distribuição, Produtividade (DOTS) e Participação (Share) de todos os itens do cliente e do mercado.",
+                "O cálculo linear dos custos de frete logístico reverso ponderados pela margem líquida de contribuição da subcategoria.",
+                "A mensuração do volume de materiais promocionais instalados nas lojas versus a frequência de visitas semanais dos promotores.",
+                "O cruzamento de dados de cliques em e-commerce com os investimentos de mídia programática regional da marca."
+            ],
+            correct: 0,
+            hint: "O ranking de sortimento precisa entender a eficiência comercial pura do SKU com base no giro de mercado e na sua capilaridade.",
+            rationale: "Correto! O algoritmo analisa performance e eficiência através de Vendas, Distribuição, DOTS e Share para gerar o score e impulsionar inovações (boost)."
+        },
+        {
+            question: "Na suíte analítica do CP GENIUS, qual é a finalidade estratégica do módulo de 'Promo Analysis'?",
+            options: [
+                "Oferecer um diagnóstico inicial (Top-down) rápido comparando a categoria do cliente contra o comportamento do mercado geral.",
+                "Determinar o papel dos produtos, identificando especificamente itens detratores (canibalísticos) e/ou produtos incrementais.",
+                "Fornecer matrizes automáticas de delist de SKUs com base na produtividade volumétrica absoluta do trimestre fiscal.",
+                "Exportar planogramas genéricos consolidados em formato PDF diretamente para os promotores do canal Cash & Carry."
+            ],
+            correct: 1,
+            hint: "Promoções podem gerar receita nova pura ou apenas deslocar o consumo de um item regular para um item promocionado do mesmo fabricante.",
+            rationale: "Certo! O módulo Promo Analysis do CP Genius classifica os SKUs promocionados em categorias cirúrgicas: incremental, canibalístico, low performer ou potential."
+        },
+        {
+            question: "Como se define tecnicamente o material e o ciclo de circulação da 'PR LETTER - GC COMUNICA'?",
+            options: [
+                "Um catálogo operacional de planogramas enviado mensalmente para instruir promotores sobre as frentes mínimas exigidas por canal.",
+                "Um scorecard gerencial de frequência semanal contendo variações de Market Share consolidado gerado pelo DOMO.",
+                "Uma newsletter trimestral com as principais tendências e insights sobre o varejo e o consumidor de higiene e beleza, baseada em dados do período anterior.",
+                "Uma minuta comercial de validação orçamentária distribuída aos clientes logo após o encerramento do Gate 3."
+            ],
+            correct: 2,
+            hint: "Foque nos prazos cíclicos regulados (fevereiro, maio, agosto e novembro) alimentados por dados históricos consolidados (Nielsen/Kantar).",
+            rationale: "Exato! A PR Letter é uma newsletter estratégica de publicação trimestral com insights de mercado cross-category enviada para clientes e times internos."
+        },
+        {
+            question: "Na arquitetura de colunas da tabela de segmentação do GAS, o que diferencia as colunas 'CONTENT' e 'VOLUMETRIC'?",
+            options: [
+                "A coluna CONTENT traz a marca institucional do fabricante, enquanto a VOLUMETRIC calcula o total faturado em reais.",
+                "A coluna CONTENT categoriza as promoções em formatos (ex: PACK), enquanto a VOLUMETRIC traz o peso líquido de um único item.",
+                "A coluna CONTENT registra a classificação em texto da quantidade do produto baseada no formato (ex: TRIPACK), e a VOLUMETRIC calcula o volume total (Contents x Amount).",
+                "A coluna CONTENT define o tipo de gôndola aceita pelo SKU, e a VOLUMETRIC armazena as dimensões físicas em centímetros do produto."
+            ],
+            correct: 2,
+            hint: "CONTENT lida com a descrição conceitual/textual do formato da embalagem. VOLUMETRIC é uma operação matemática de conteúdo final.",
+            rationale: "Correto! CONTENT armazena descritores (como TRIPACK ou INDIVIDUAL), enquanto VOLUMETRIC calcula a volumetria total consolidada do item (Contents x Amount)."
+        },
+        {
+            question: "A esteira de inovações da companhia utiliza o fluxo de 'Gateways'. O que descreve as etapas de Gate 0 a Gate 3?",
+            options: [
+                "Um ciclo estruturado de reuniões cronológicas (de D-8,5 a D-5,5 meses) para alinhamento, apresentação, devolutiva e aprovação final de lançamentos.",
+                "Os quatro níveis rígidos de checagem de margem de lucro exigidos antes do faturamento de cargas no varejo alimentar.",
+                "Os quadrantes de maturidade técnica das lojas físicas avaliados anualmente pela equipe de auditoria comercial externa.",
+                "O fluxo de ativação de contratos de fornecimento em canais farmacêuticos revisados a cada fechamento de quarter operacional."
+            ],
+            correct: 0,
+            hint: "Os Gates funcionam como marcos temporais regressivos contados a partir da data de lançamento (D) do novo item no mercado.",
+            rationale: "Correto! Os Gateways formam a governança integrada de lançamentos (envolvendo Opcom, Marketing, Retail Marketing, RCD e e-commerce) partindo do Gate 0 (Alinhamento) até o Gate 3 (Aprovação Final)."
+        },
+        {
+            question: "Qual o papel operacional das plataformas Symphony e Dunnhumby na gestão analítica da torre T3?",
+            options: [
+                "Substituir o motor de renderização do Spaceman gerando planogramas inteligentes integrados à nuvem corporativa do Google.",
+                "Atuar como portais onde clientes exclusivos do canal Farma compartilham dados de sell-out para geração de análises e diagnósticos de categoria.",
+                "Servir de repositório de planilhas de auditoria para a checagem da coluna CHK do arquivo RCD MASTER PRODUCT.",
+                "Gerenciar os acessos aos drivers compartilhados protegidos (como o Time Catman Drive) via autenticação de dois fatores."
+            ],
+            correct: 1,
+            hint: "Foque na exclusividade analítica da torre T3 (Farma) que monitora dados granulares de sell-out de grandes redes de drogarias (ex: DPSP e Pague Menos).",
+            rationale: "Perfeito! Symphony e Dunnhumby são ecossistemas cruciais na T3 que processam dados de vendas compartilhados por grandes cadeias farmacêuticas, balizando as decisões de sortimento e planogramas da torre."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userName = "Estrategista de Elite";
+
+    function startGame() {
+        const inputName = document.getElementById('username-input').value.trim();
+        if(inputName !== "") {
+            userName = inputName;
+        }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        
+        document.getElementById('question-counter').innerText = `Questão ${currentQuestionIndex + 1}/10`;
+        document.getElementById('question-text').innerText = q.question;
+        
+        document.getElementById('hint-box').style.display = 'none';
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('hint-btn').disabled = false;
+        document.getElementById('next-btn').classList.add('hidden');
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        q.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.classList.add('option-btn');
+            btn.onclick = () => selectOption(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function showHint() {
+        const q = questions[currentQuestionIndex];
+        const hintBox = document.getElementById('hint-box');
+        hintBox.innerHTML = `<strong>Dica Estratégica:</strong> ${q.hint}`;
+        hintBox.style.display = 'block';
+        document.getElementById('hint-btn').disabled = true;
+    }
+
+    function selectOption(selectedIndex, btnElement) {
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        buttons.forEach(btn => btn.disabled = true);
+        document.getElementById('hint-btn').disabled = true;
+
+        const feedbackBox = document.getElementById('feedback-box');
+
+        if (selectedIndex === q.correct) {
+            btnElement.classList.add('correct');
+            score++;
+            document.getElementById('score-display').innerText = `Acertos: ${score}`;
+            feedbackBox.innerHTML = `<strong>✅ Análise Correta!</strong><br><br>${q.rationale}`;
+        } else {
+            btnElement.classList.add('wrong');
+            buttons[q.correct].classList.add('correct');
+            feedbackBox.innerHTML = `<strong>❌ Incorreto (Distrator Ativado).</strong><br><br>${q.rationale}`;
+        }
+
+        feedbackBox.style.display = 'block';
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.classList.remove('hidden');
+        
+        const percentage = (score / questions.length) * 100;
+        
+        if (percentage >= 70) {
+            // RENDERIZA O CERTIFICADO SE PASSOU COM MAIS DE 70%
+            resultScreen.innerHTML = `
+                <div class="certificate-wrapper">
+                    <div class="certificate" id="certificate-target">
+                        <div class="cert-title">Certificado de Conclusão</div>
+                        <div class="cert-subtitle">Retail Category Development (RCD)</div>
+                        <div class="cert-text">Certificamos e homologamos que o profissional</div>
+                        <div class="cert-name">${userName}</div>
+                        <div class="cert-text">concluiu com êxito a avaliação avançada dos sistemas analíticos da <strong>CIA (Central de Informações e Análises)</strong>, dominando as diretrizes de governança, parametrização do GAS e arquitetura do Spaceman.</div>
+                        <div class="cert-score">Aproveitamento Final: ${percentage}%</div>
+                        <div class="cert-footer">
+                            <div>Código de Autenticidade: RCD-${Math.floor(100000 + Math.random() * 900000)}</div>
+                            <div>Emissão: ${new Date().toLocaleDateString('pt-BR')}</div>
+                            <div>Status: Homologado</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 25px;" id="restart-area">
+                    <button class="download-btn" onclick="window.print()">
+                        📥 Baixar Certificado (Salvar como PDF)
+                    </button>
+                    <br><br>
+                    <button class="primary-btn" onclick="location.reload()" style="background-color: #64748b;">
+                        Reiniciar Avaliação
+                    </button>
+                </div>
+            `;
+            // ATIVA O EFEITO DE CONFETE
+            triggerConfetti();
+        } else {
+            // TELA DE FALHA
+            resultScreen.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h1 style="color: var(--error);">Aproveitamento Insuficiente</h1>
+                    <p class="cert-text">Sua taxa de retenção analítica foi de <strong>${percentage}%</strong>.</p>
+                    <p class="cert-text" style="margin-bottom: 30px; color: #64748b;">
+                        Para obter a certificação interna e liberar o download do documento, é mandatório alcançar no mínimo <strong>70%</strong> de precisão nas respostas.<br>
+                        Revise os módulos analíticos da torre T3, as diferenças entre DOMO e macros locais e tente novamente.
+                    </p>
+                    <button class="primary-btn" onclick="location.reload()">Tentar Novamente</button>
+                </div>
+            `;
+        }
+    }
+
+    // ENGINE DE CONFETE PURO (CANVAS)
+    function triggerConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.style.display = "block";
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ["#d52027", "#0033a0", "#16a34a", "#facc15", "#ff7700", "#a855f7"];
+
+        for (let i = 0; i < 150; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                r: Math.random() * 6 + 4,
+                d: Math.random() * canvas.height,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                tilt: Math.random() * 10 - 5,
+                tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                tiltAngle: 0
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+
+            update();
+        }
+
+        function update() {
+            let remaining = 0;
+            particles.forEach((p) => {
+                if (p.y < canvas.height) remaining++;
+            });
+            
+            if (remaining > 0) {
+                requestAnimationFrame(draw);
+            } else {
+                canvas.style.display = "none";
+            }
+        }
+
+        draw();
+    }
+
+    // Trata redimensionamento do canvas de confete
+    window.addEventListener('resize', () => {
+        const canvas = document.getElementById("confetti-canvas");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+</body>
+</html>
